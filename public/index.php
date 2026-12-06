@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-use SecureFileApi\\ApiException;
-use SecureFileApi\\Authenticator;
-use SecureFileApi\\FileReceiver;
-use SecureFileApi\\Http;
-use SecureFileApi\\RateLimiter;
+use SecureFileApi\ApiException;
+use SecureFileApi\Authenticator;
+use SecureFileApi\FileReceiver;
+use SecureFileApi\Http;
+use SecureFileApi\RateLimiter;
 
 require_once __DIR__ . '/../src/ApiException.php';
 require_once __DIR__ . '/../src/Authenticator.php';
@@ -61,7 +61,7 @@ try {
     // PHP discards multipart fields entirely when post_max_size is exceeded.
     if (empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
         $postMax = trim((string) ini_get('post_max_size'));
-        if (preg_match('/^(\\d+)\\s*([KMG])?$/i', $postMax, $parts)) {
+        if (preg_match('/^(\d+)\s*([KMG])?$/i', $postMax, $parts)) {
             $limit = (int) $parts[1];
             $unit = strtoupper($parts[2] ?? '');
             $limit *= match ($unit) { 'K' => 1024, 'M' => 1048576, 'G' => 1073741824, default => 1 };
@@ -72,7 +72,7 @@ try {
     }
 
     $contentType = Http::header('Content-Type') ?? '';
-    if (!preg_match('/^multipart\\/form-data\\s*;/i', $contentType)) {
+    if (!preg_match('/^multipart\/form-data\s*;/i', $contentType)) {
         throw new ApiException(400, 'Content-Type must be multipart/form-data.', 'invalid_content_type');
     }
     if (count($_FILES) !== 1 || !isset($_FILES['file']) || !is_array($_FILES['file'])) {
