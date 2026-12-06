@@ -5,7 +5,3 @@ RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]
-
-<FilesMatch "\.(php|phar)$">
-    Require all denied
-</FilesMatch>
