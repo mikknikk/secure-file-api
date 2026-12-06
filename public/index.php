@@ -31,12 +31,16 @@ try {
     }
     $storageReal = realpath($storage);
     $publicReal = realpath(__DIR__);
-    if ($storageReal === false || $publicReal === false || $storageReal === $publicReal
+    if ($storageReal === false || $publicReal === false || $storageReal === DIRECTORY_SEPARATOR
+        || $storageReal === $publicReal
         || str_starts_with($storageReal . DIRECTORY_SEPARATOR, $publicReal . DIRECTORY_SEPARATOR)) {
-        throw new ApiException(500, 'Storage must be outside the public directory.', 'configuration_error');
+        throw new ApiException(500, 'Storage must be a dedicated directory outside the public directory.', 'configuration_error');
+    }
+    $storageMode = fileperms($storageReal);
+    if ($storageMode === false || ($storageMode & 0077) !== 0) {
+        throw new ApiException(500, 'Storage directory must not grant group or public access.', 'configuration_error');
     }
     if (!is_writable($storageReal)) throw new ApiException(500, 'Storage is not writable.', 'configuration_error');
-    if (!chmod($storageReal, 0700)) throw new ApiException(500, 'Storage permissions could not be secured.', 'configuration_error');
 
     if (($config['require_https'] ?? true) === true
         && (($_SERVER['HTTPS'] ?? '') !== 'on' && ($_SERVER['HTTPS'] ?? '') !== '1')) {
