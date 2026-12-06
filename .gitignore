@@ -1,0 +1,8 @@
+/config/config.php
+/config/*.local.php
+/storage/*
+!/storage/.gitkeep
+/vendor/
+/.env
+*.log
+.DS_Store
