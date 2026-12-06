@@ -54,6 +54,13 @@ done
 
 URL="http://127.0.0.1:$PORT/api/v1/files"
 
+# An insecure storage directory is rejected, not silently chmodded.
+chmod 0755 "$STORAGE"
+STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' "$URL")"
+[[ "$STATUS" == "500" ]] || { echo "Expected HTTP 500 for permissive storage directory, got $STATUS"; exit 1; }
+[[ "$(stat -c '%a' "$STORAGE")" == "755" ]] || { echo "Application unexpectedly changed storage directory permissions"; exit 1; }
+chmod 0700 "$STORAGE"
+
 # HTTPS enforcement must not trust a client-supplied forwarded-proto header.
 sed -i "s/'require_https' => false/'require_https' => true/" "$CONFIG"
 STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' -H "Authorization: Bearer $API_KEY" -H 'X-Forwarded-Proto: https' -F "file=@$UPLOAD" "$URL")"
