@@ -4,14 +4,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/../src/ApiException.php';
 require_once __DIR__ . '/../src/Authenticator.php';
 
-use SecureFileApi\\ApiException;
-use SecureFileApi\\Authenticator;
+use SecureFileApi\ApiException;
+use SecureFileApi\Authenticator;
 
 $passed = 0;
 $failed = 0;
 $test = static function (string $name, callable $fn) use (&$passed, &$failed): void {
-    try { $fn(); $passed++; echo "PASS: {$name}\\n"; }
-    catch (Throwable $e) { $failed++; echo "FAIL: {$name}: {$e->getMessage()}\\n"; }
+    try { $fn(); $passed++; echo "PASS: {$name}\n"; }
+    catch (Throwable $e) { $failed++; echo "FAIL: {$name}: {$e->getMessage()}\n"; }
 };
 $expectStatus = static function (callable $fn, int $status): void {
     try { $fn(); } catch (ApiException $e) {
@@ -57,5 +57,5 @@ $test('permission is enforced', static function () use ($auth, $expectStatus): v
     $expectStatus(static fn () => $auth->requirePermission(['permissions' => []], 'files:write'), 403);
 });
 
-echo "\\n{$passed} passed, {$failed} failed\\n";
+echo "\n{$passed} passed, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);
