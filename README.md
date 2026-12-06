@@ -41,8 +41,8 @@ Katso [ChatGPT:n käyttöönotto-ohje](docs/chatgpt-action-setup.md). Se kuvaa G
 Esimerkki:
 
 ```sh
-curl -X POST https://files.example.com/api/v1/files \\
-  -H "Authorization: Bearer YOUR_SECRET_KEY" \\
+curl -X POST https://files.example.com/api/v1/files \
+  -H "Authorization: Bearer YOUR_SECRET_KEY" \
   -F "file=@report.pdf"
 ```
 
