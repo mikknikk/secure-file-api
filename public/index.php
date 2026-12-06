@@ -36,6 +36,7 @@ try {
         throw new ApiException(500, 'Storage must be outside the public directory.', 'configuration_error');
     }
     if (!is_writable($storageReal)) throw new ApiException(500, 'Storage is not writable.', 'configuration_error');
+    if (!chmod($storageReal, 0700)) throw new ApiException(500, 'Storage permissions could not be secured.', 'configuration_error');
 
     if (($config['require_https'] ?? true) === true
         && (($_SERVER['HTTPS'] ?? '') !== 'on' && ($_SERVER['HTTPS'] ?? '') !== '1')) {
@@ -54,6 +55,19 @@ try {
     $auth->requirePermission($identity, 'files:write');
     (new RateLimiter($storageReal, max(1, (int) ($config['rate_limit_per_minute'] ?? 20))))->consume($identity['id']);
 
+    // PHP discards multipart fields entirely when post_max_size is exceeded.
+    if (empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        $postMax = trim((string) ini_get('post_max_size'));
+        if (preg_match('/^(\d+)\s*([KMG])?$/i', $postMax, $parts)) {
+            $limit = (int) $parts[1];
+            $unit = strtoupper($parts[2] ?? '');
+            $limit *= match ($unit) { 'K' => 1024, 'M' => 1048576, 'G' => 1073741824, default => 1 };
+            if ($limit > 0 && (int) $_SERVER['CONTENT_LENGTH'] > $limit) {
+                throw new ApiException(413, 'The request exceeds the server upload limit.', 'request_too_large');
+            }
+        }
+    }
+
     if (!isset($_FILES['file']) || !is_array($_FILES['file'])) {
         throw new ApiException(400, 'A single file field named "file" is required.', 'invalid_upload');
     }
@@ -63,6 +77,7 @@ try {
         is_array($config['allowed_mime_types'] ?? null) ? $config['allowed_mime_types'] : []
     );
     $result = $receiver->receive($_FILES['file'], $identity['id']);
+    error_log(sprintf('[secure-file-api] request=%s sender=%s file=%s size=%d', $requestId, $identity['id'], $result['id'], $result['size_bytes']));
     Http::json(201, ['success' => true, 'request_id' => $requestId, 'file' => $result]);
 } catch (ApiException $e) {
     error_log(sprintf('[secure-file-api] request=%s code=%s status=%d', $requestId, $e->errorCode, $e->httpStatus));
