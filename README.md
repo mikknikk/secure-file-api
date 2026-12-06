@@ -74,11 +74,18 @@ Tunnistautuminen on erotettu vastaanottologiikasta, jotta myöhemmin voidaan lis
 - Varmista web-palvelimen ja PHP:n pyyntö- ja aikakatkaisurajat.
 - HTTPS on pakollinen oletus. Älä luota asiakkaan välittämiin proxy-otsakkeisiin HTTPS:n tunnistamisessa.
 
+## Palvelinasennus
+
+Katso [Nginx- ja PHP-FPM-asennusohje](docs/deployment.md). Ohje sisältää yksityisten hakemistojen ja asetusten luomisen, API-avaimen käyttöönoton, HTTPS:n, palvelinrajat sekä oikean palvelimen smoke-testin.
+
 ## Testit
 
-`php tests/run.php`
+- Yksikkötestit: `php tests/run.php`
+- Päästä päähän -HTTP-testit paikallisella PHP-kehityspalvelimella: `bash tests/integration.sh`
 
-GitHub Actions ajaa PHP:n syntaksitarkistukset ja testit PHP-versioilla 8.2, 8.3 ja 8.4. Testit eivät korvaa käyttöönoton tietoturvatarkastusta tai palvelinympäristön testausta.
+HTTP-integraatiotesti käynnistää paikallisen palvelimen väliaikaisella asetustiedostolla, lähettää oikean tiedoston, vertaa tallennettua sisältöä alkuperäiseen ja tarkistaa puuttuvan avaimen (401) sekä kielletyn MIME-tyypin (415). Testi ei käytä tuotantopalvelinta tai tuotantoavaimia.
+
+GitHub Actions ajaa PHP:n syntaksitarkistukset, yksikkötestit ja HTTP-integraatiotestit PHP-versioilla 8.2, 8.3 ja 8.4. Nämä testit eivät korvaa varsinaisen palvelinympäristön tietoturvatarkastusta.
 
 ## Lisenssi
 
