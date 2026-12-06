@@ -24,6 +24,18 @@ PHP 8.2+ (suositus 8.3+), `fileinfo`- ja `json`-laajennukset, HTTPS ja erillinen
 5. Luo avain komennolla `php bin/generate-key.php`. Lisää tulostettu SHA-256-tiiviste asetustiedoston `api_keys`-listaan ja anna raakamuotoinen avain vain kyseiselle integraatiolle.
 6. Ota HTTPS käyttöön. Aseta PHP:n `upload_max_filesize` ja `post_max_size` sovelluksen kokorajaa suuremmiksi (multipart-ylipää huomioiden).
 
+### Web-palvelimen reititys
+
+Apache-asennuksessa ota `mod_rewrite` käyttöön ja salli `.htaccess`-tiedoston asetukset. Repositoriossa oleva `public/.htaccess` ohjaa tuntemattomat polut `index.php`:lle.
+
+Nginx-asennuksessa käytä vastaavaa PHP-front controller -reititystä. Esimerkiksi palvelimen `location /` -lohkossa:
+
+```nginx
+try_files $uri $uri/ /index.php?$query_string;
+```
+
+Varmista, että vain `public/` on dokumenttijuuri ja että PHP-FPM välittää `SECURE_FILE_API_CONFIG`-ympäristömuuttujan prosessille.
+
 ## API
 
 `POST /api/v1/files`
@@ -66,7 +78,7 @@ Tunnistautuminen on erotettu vastaanottologiikasta, jotta myöhemmin voidaan lis
 
 `php tests/run.php`
 
-Testit eivät korvaa käyttöönoton tietoturvatarkastusta. Tuotantoon siirrettäessä testaa myös palvelimen PHP- ja web-palvelinasetukset.
+GitHub Actions ajaa PHP:n syntaksitarkistukset ja testit PHP-versioilla 8.2, 8.3 ja 8.4. Testit eivät korvaa käyttöönoton tietoturvatarkastusta tai palvelinympäristön testausta.
 
 ## Lisenssi
 
