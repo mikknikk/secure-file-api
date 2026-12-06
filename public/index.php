@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-use SecureFileApi\ApiException;
-use SecureFileApi\Authenticator;
-use SecureFileApi\FileReceiver;
-use SecureFileApi\Http;
-use SecureFileApi\RateLimiter;
+use SecureFileApi\\ApiException;
+use SecureFileApi\\Authenticator;
+use SecureFileApi\\FileReceiver;
+use SecureFileApi\\Http;
+use SecureFileApi\\RateLimiter;
 
 require_once __DIR__ . '/../src/ApiException.php';
 require_once __DIR__ . '/../src/Authenticator.php';
@@ -45,9 +45,12 @@ try {
 
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-    if ($method !== 'POST' || $path !== '/api/v1/files') {
-        header('Allow: POST');
+    if ($path !== '/api/v1/files') {
         throw new ApiException(404, 'Endpoint not found.', 'not_found');
+    }
+    if ($method !== 'POST') {
+        header('Allow: POST');
+        throw new ApiException(405, 'Only POST is allowed for this endpoint.', 'method_not_allowed');
     }
 
     $auth = new Authenticator($config['api_keys'] ?? []);
@@ -58,7 +61,7 @@ try {
     // PHP discards multipart fields entirely when post_max_size is exceeded.
     if (empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
         $postMax = trim((string) ini_get('post_max_size'));
-        if (preg_match('/^(\d+)\s*([KMG])?$/i', $postMax, $parts)) {
+        if (preg_match('/^(\\d+)\\s*([KMG])?$/i', $postMax, $parts)) {
             $limit = (int) $parts[1];
             $unit = strtoupper($parts[2] ?? '');
             $limit *= match ($unit) { 'K' => 1024, 'M' => 1048576, 'G' => 1073741824, default => 1 };
@@ -68,8 +71,12 @@ try {
         }
     }
 
-    if (!isset($_FILES['file']) || !is_array($_FILES['file'])) {
-        throw new ApiException(400, 'A single file field named "file" is required.', 'invalid_upload');
+    $contentType = Http::header('Content-Type') ?? '';
+    if (!preg_match('/^multipart\\/form-data\\s*;/i', $contentType)) {
+        throw new ApiException(400, 'Content-Type must be multipart/form-data.', 'invalid_content_type');
+    }
+    if (count($_FILES) !== 1 || !isset($_FILES['file']) || !is_array($_FILES['file'])) {
+        throw new ApiException(400, 'Exactly one file field named "file" is required.', 'invalid_upload');
     }
     $receiver = new FileReceiver(
         $storageReal,
