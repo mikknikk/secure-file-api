@@ -10,6 +10,8 @@ paths:
     post:
       operationId: uploadFile
       summary: Upload one file
+      description: Sends one file to the configured Secure File API receiver.
+      x-openai-isConsequential: true
       security:
         - bearerAuth: []
       requestBody:
@@ -19,6 +21,7 @@ paths:
             schema:
               type: object
               required: [file]
+              additionalProperties: false
               properties:
                 file:
                   type: string
@@ -33,6 +36,8 @@ paths:
         '400': { description: Invalid upload }
         '401': { description: Missing or invalid API key }
         '403': { description: API key lacks files:write permission }
+        '404': { description: Unknown route }
+        '405': { description: Method not allowed }
         '413': { description: File too large }
         '415': { description: File type not allowed }
         '429': { description: Rate limit exceeded }
