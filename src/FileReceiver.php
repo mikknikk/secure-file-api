@@ -29,7 +29,7 @@ final class FileReceiver
         if (!is_int($size) || $size < 1) throw new ApiException(400, 'Empty files are not accepted.', 'empty_file');
         if ($size > $this->maxBytes) throw new ApiException(413, 'The file exceeds the configured size limit.', 'file_too_large');
 
-        $finfo = new \\finfo(FILEINFO_MIME_TYPE);
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mime = $finfo->file($tmp);
         if (!is_string($mime) || !array_key_exists($mime, $this->allowedMimeTypes)) {
             throw new ApiException(415, 'This file type is not allowed.', 'unsupported_media_type');
@@ -59,7 +59,7 @@ final class FileReceiver
         ];
         try {
             $encoded = json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-        } catch (\\JsonException $e) {
+        } catch (\JsonException $e) {
             @unlink($destination);
             throw new ApiException(500, 'File metadata could not be encoded.', 'storage_failed');
         }
@@ -80,9 +80,9 @@ final class FileReceiver
 
     private function safeOriginalName(string $name): string
     {
-        $name = str_replace('\\\\', '/', $name);
+        $name = str_replace('\\', '/', $name);
         $name = basename($name);
-        $name = preg_replace('/[\\x00-\\x1F\\x7F]/u', '', $name) ?? '';
+        $name = preg_replace('/[\x00-\x1F\x7F]/u', '', $name) ?? '';
         $name = trim($name);
         return $name === '' ? 'file' : substr($name, 0, 180);
     }
