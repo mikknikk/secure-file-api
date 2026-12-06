@@ -57,8 +57,8 @@ Sovelluskoodin ei tarvitse olla PHP-FPM-käyttäjän kirjoitettavissa.
 ```sh
 sudo install -d -o root -g www-data -m 0750 /etc/secure-file-api
 sudo install -d -o www-data -g www-data -m 0700 /var/lib/secure-file-api
-sudo install -o root -g www-data -m 0640 \\
-  /srv/secure-file-api/config/config.example.php \\
+sudo install -o root -g www-data -m 0640 \
+  /srv/secure-file-api/config/config.example.php \
   /etc/secure-file-api/config.php
 ```
 
@@ -157,7 +157,7 @@ server {
         fastcgi_pass unix:/run/php/php8.3-fpm.sock;
     }
 
-    location ~ /\\. {
+    location ~ /\. {
         deny all;
     }
 }
@@ -190,12 +190,12 @@ Tarkista PHP-FPM:n ja Nginxin lokit, jos pyyntö palauttaa HTTP 500. Sovelluksen
 Luo testitiedosto, aseta avain ympäristömuuttujaan turvallisesta salaisuustallennuksesta ja lähetä tiedosto:
 
 ```sh
-printf 'Secure File API smoke test\\n' > /tmp/secure-file-api-test.txt
+printf 'Secure File API smoke test\n' > /tmp/secure-file-api-test.txt
 export SECURE_FILE_API_KEY='YOUR_SECRET_API_KEY'
 
-curl --fail-with-body --show-error \\
-  -H "Authorization: Bearer $SECURE_FILE_API_KEY" \\
-  -F "file=@/tmp/secure-file-api-test.txt;type=text/plain" \\
+curl --fail-with-body --show-error \
+  -H "Authorization: Bearer $SECURE_FILE_API_KEY" \
+  -F "file=@/tmp/secure-file-api-test.txt;type=text/plain" \
   https://files.example.com/api/v1/files
 
 unset SECURE_FILE_API_KEY
