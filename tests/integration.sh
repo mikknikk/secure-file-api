@@ -73,12 +73,12 @@ STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' -H 'Author
 [[ "$STATUS" == "403" ]] || { echo "Expected HTTP 403 without files:write, got $STATUS"; exit 1; }
 
 # Successful upload stores exact bytes under a random name with restrictive permissions.
-RESPONSE="$(curl --silent --show-error --write-out '\\n%{http_code}' \
+RESPONSE="$(curl --silent --show-error --write-out '\n%{http_code}' \
   -H "Authorization: Bearer $API_KEY" \
   -F "file=@$UPLOAD;filename=../../original.txt;type=application/octet-stream" \
   "$URL")"
-STATUS="${RESPONSE##*$'\\n'}"
-BODY="${RESPONSE%$'\\n'*}"
+STATUS="${RESPONSE##*$'\n'}"
+BODY="${RESPONSE%$'\n'*}"
 [[ "$STATUS" == "201" ]] || { echo "Expected HTTP 201, got $STATUS: $BODY"; exit 1; }
 FILE_ID="$(php -r '$j=json_decode($argv[1], true); echo $j["file"]["id"] ?? "";' "$BODY")"
 [[ "$FILE_ID" =~ ^[a-f0-9]{32}$ ]] || { echo "Response did not contain a valid file id: $BODY"; exit 1; }
@@ -101,7 +101,7 @@ STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' \
   -H "Authorization: Bearer $API_KEY" -F "file=@$TMP/too-large.txt;type=text/plain" "$URL")"
 [[ "$STATUS" == "413" ]] || { echo "Expected HTTP 413 for oversized file, got $STATUS"; exit 1; }
 
-printf '\\000\\001\\002' > "$TMP/not-allowed.bin"
+printf '\000\001\002' > "$TMP/not-allowed.bin"
 STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' \
   -H "Authorization: Bearer $API_KEY" \
   -F "file=@$TMP/not-allowed.bin;type=application/octet-stream" "$URL")"
