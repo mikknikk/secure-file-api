@@ -46,10 +46,8 @@ CLI:n ja FPM:n PHP-versioiden tulee olla yhteensopivia. Tarkista myös FPM:n kä
 ```sh
 sudo git clone https://github.com/mikknikk/secure-file-api.git /srv/secure-file-api
 sudo chown -R root:root /srv/secure-file-api
-sudo find /srv/secure-file-api -type d -exec chmod 0755 {} \\
-;
-sudo find /srv/secure-file-api -type f -exec chmod 0644 {} \\
-;
+sudo find /srv/secure-file-api -type d -exec chmod 0755 {} +
+sudo find /srv/secure-file-api -type f -exec chmod 0644 {} +
 ```
 
 Sovelluskoodin ei tarvitse olla PHP-FPM-käyttäjän kirjoitettavissa.
