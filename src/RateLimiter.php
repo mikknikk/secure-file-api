@@ -12,8 +12,10 @@ final class RateLimiter
         $handle = fopen($path, 'c+');
         if ($handle === false) throw new ApiException(500, 'Rate limiter is unavailable.', 'internal_error');
 
+        $locked = false;
         try {
             if (!flock($handle, LOCK_EX)) throw new ApiException(500, 'Rate limiter is unavailable.', 'internal_error');
+            $locked = true;
             rewind($handle);
             $raw = stream_get_contents($handle);
             $times = is_string($raw) && $raw !== '' ? json_decode($raw, true) : [];
@@ -24,12 +26,13 @@ final class RateLimiter
                 throw new ApiException(429, 'Rate limit exceeded. Try again later.', 'rate_limited');
             }
             $times[] = $now;
+            $encoded = json_encode($times, JSON_THROW_ON_ERROR);
             rewind($handle);
-            ftruncate($handle, 0);
-            fwrite($handle, json_encode($times, JSON_THROW_ON_ERROR));
-            fflush($handle);
+            if (!ftruncate($handle, 0) || fwrite($handle, $encoded) !== strlen($encoded) || !fflush($handle)) {
+                throw new ApiException(500, 'Rate limiter is unavailable.', 'internal_error');
+            }
         } finally {
-            flock($handle, LOCK_UN);
+            if ($locked) flock($handle, LOCK_UN);
             fclose($handle);
         }
     }
