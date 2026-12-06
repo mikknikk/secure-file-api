@@ -2,7 +2,7 @@
 
 Tämä ohje kuvaa yhden tuotantotyyppisen asennuksen Debian- tai Ubuntu-palvelimelle. Esimerkissä käytetään Nginxiä, PHP 8.3 FPM:ää ja erillistä Unix-käyttäjää `www-data`. Sovita PHP-versionumero ja verkkotunnus omaan palvelimeesi.
 
-Ohje ei tarkoita, että palvelin olisi automaattisesti turvallinen: TLS-varmenteet, käyttöjärjestelmän päivitykset, palomuuri, varmuuskopiot ja palvelimen muu kovennus kuuluvat ylläpitoon.
+Ohje ei tarkoita, että palvelin olisi automaattisesti turvallinen: TLS-varmenteet, käyttöjärjestelmän päivitykset, palomuuri ja palvelimen muu kovennus kuuluvat ylläpitoon.
 
 ## 1. Vaatimukset ja hakemistot
 
@@ -39,15 +39,17 @@ Varmista, että laajennukset ovat käytössä:
 php -m | grep -E '^(fileinfo|json)$'
 ```
 
-CLI:n ja FPM:n PHP-versioiden tulee olla yhteensopivat. Tarkista myös FPM:n käyttämä PHP-versio.
+CLI:n ja FPM:n PHP-versioiden tulee olla yhteensopivia. Tarkista myös FPM:n käyttämä PHP-versio.
 
 ## 3. Asenna sovellus
 
 ```sh
 sudo git clone https://github.com/mikknikk/secure-file-api.git /srv/secure-file-api
 sudo chown -R root:root /srv/secure-file-api
-sudo find /srv/secure-file-api -type d -exec chmod 0755 {} \\;
-sudo find /srv/secure-file-api -type f -exec chmod 0644 {} \\;
+sudo find /srv/secure-file-api -type d -exec chmod 0755 {} \\
+;
+sudo find /srv/secure-file-api -type f -exec chmod 0644 {} \\
+;
 ```
 
 Sovelluskoodin ei tarvitse olla PHP-FPM-käyttäjän kirjoitettavissa.
@@ -57,8 +59,8 @@ Sovelluskoodin ei tarvitse olla PHP-FPM-käyttäjän kirjoitettavissa.
 ```sh
 sudo install -d -o root -g www-data -m 0750 /etc/secure-file-api
 sudo install -d -o www-data -g www-data -m 0700 /var/lib/secure-file-api
-sudo install -o root -g www-data -m 0640 \
-  /srv/secure-file-api/config/config.example.php \
+sudo install -o root -g www-data -m 0640 \\
+  /srv/secure-file-api/config/config.example.php \\
   /etc/secure-file-api/config.php
 ```
 
@@ -157,7 +159,7 @@ server {
         fastcgi_pass unix:/run/php/php8.3-fpm.sock;
     }
 
-    location ~ /\. {
+    location ~ /\\. {
         deny all;
     }
 }
@@ -193,9 +195,9 @@ Luo testitiedosto, aseta avain ympäristömuuttujaan turvallisesta salaisuustall
 printf 'Secure File API smoke test\\n' > /tmp/secure-file-api-test.txt
 export SECURE_FILE_API_KEY='YOUR_SECRET_API_KEY'
 
-curl --fail-with-body --show-error \
-  -H "Authorization: Bearer $SECURE_FILE_API_KEY" \
-  -F "file=@/tmp/secure-file-api-test.txt;type=text/plain" \
+curl --fail-with-body --show-error \\
+  -H "Authorization: Bearer $SECURE_FILE_API_KEY" \\
+  -F "file=@/tmp/secure-file-api-test.txt;type=text/plain" \\
   https://files.example.com/api/v1/files
 
 unset SECURE_FILE_API_KEY
@@ -206,15 +208,21 @@ Onnistuneen lähetyksen tulee palauttaa HTTP 201 ja JSON-vastauksessa tiedoston 
 
 Testaa myös, että puuttuva tai väärä API-avain saa HTTP 401 -vastauksen. Älä koskaan testaa tätä lähettämällä oikeaa salaista tiedostoa.
 
-## 9. Päivitykset, varmuuskopiot ja palautus
+## 9. Vastuut tiedostojen vastaanoton jälkeen
+
+Secure File API:n vastuu päättyy tiedoston vastaanottamiseen ja tallentamiseen määritettyyn hakemistoon. Se ei toteuta vastaanotettujen tiedostojen säilytysaikoja, varmuuskopiointia, palautusta eikä poistamista.
+
+**Integraatio tai järjestelmä, joka vastaanottaa tiedostot Secure File API:n kautta, vastaa itse** tiedostojen jatkokäsittelystä, käyttöoikeuksista, säilytyksestä, varmuuskopioinnista, palautuksesta ja poistamisesta. Sen on myös päätettävä, tarkistetaanko tiedostot haittaohjelmien varalta ennen käyttöä.
+
+Secure File API ei poista vastaanotettuja tiedostoja automaattisesti.
+
+## 10. Päivitykset ja palautuminen
 
 - Päivitä sovelluskoodi hallitusti Gitistä; älä muuta tuotannon asetustiedostoa päivityksen yhteydessä.
-- Varmuuskopioi asetustiedosto ja vastaanotetut tiedostot salattuun, käyttöoikeuksiltaan rajattuun kohteeseen.
-- Testaa palautus säännöllisesti.
-- Määritä säilytys- ja poistokäytäntö vastaanotetuille tiedostoille. Tämä ensimmäinen versio ei poista tiedostoja automaattisesti.
+- Vastaanottavan järjestelmän on varmuuskopioitava tiedostot ja tarvittavat metatiedot sekä testattava palautus.
 - Päivitä PHP, Nginx ja käyttöjärjestelmä säännöllisesti.
 - Kierrätä API-avaimet ja poista käytöstä integraatiot, joita ei enää tarvita.
 
-## 10. Mitä tämä ohje ei tee
+## 11. Mitä tämä ohje ei tee
 
-Tämä asennus ei sisällä haittaohjelmien tarkistusta, tiedostojen salausta levyllä, automaattista poistamista, varmuuskopiointia eikä julkista tiedostojen noutorajapintaa. Lisää nämä erillisinä ominaisuuksina tarpeen mukaan. Älä käsittele vastaanotettua tiedostoa luotettuna vain siksi, että lähettäjä tunnistettiin.
+Tämä asennus ei sisällä haittaohjelmien tarkistusta, tiedostojen salausta levyllä, automaattista poistamista, varmuuskopiointia eikä julkista tiedostojen noutorajapintaa. Nämä eivät kuulu vastaanottokomponentin vastuulle, vaan tiedostoja käyttävän vastaanottavan järjestelmän vastuulle.
