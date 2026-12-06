@@ -107,7 +107,10 @@ STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' \
   -F "file=@$TMP/not-allowed.bin;type=application/octet-stream" "$URL")"
 [[ "$STATUS" == "415" ]] || { echo "Expected HTTP 415 for disallowed MIME type, got $STATUS"; exit 1; }
 
-# Five authenticated requests per minute have now been made; the next is throttled.
+# A fifth authenticated request succeeds; the sixth is throttled.
+STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+  -H "Authorization: Bearer $API_KEY" -F "file=@$UPLOAD" "$URL")"
+[[ "$STATUS" == "201" ]] || { echo "Expected HTTP 201 at rate limit, got $STATUS"; exit 1; }
 STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' \
   -H "Authorization: Bearer $API_KEY" -F "file=@$UPLOAD" "$URL")"
 [[ "$STATUS" == "429" ]] || { echo "Expected HTTP 429 after rate limit, got $STATUS"; exit 1; }
