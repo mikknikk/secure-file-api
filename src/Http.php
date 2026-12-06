@@ -16,8 +16,15 @@ final class Http
 
     public static function header(string $name): ?string
     {
-        $key = 'HTTP_' . strtoupper(str_replace('-', '_', $name));
-        $value = $_SERVER[$key] ?? null;
+        $normalized = strtolower($name);
+        if ($normalized === 'content-type') {
+            $value = $_SERVER['CONTENT_TYPE'] ?? null;
+        } elseif ($normalized === 'content-length') {
+            $value = $_SERVER['CONTENT_LENGTH'] ?? null;
+        } else {
+            $key = 'HTTP_' . strtoupper(str_replace('-', '_', $name));
+            $value = $_SERVER[$key] ?? null;
+        }
         return is_string($value) ? $value : null;
     }
 }
