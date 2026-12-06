@@ -64,7 +64,7 @@ STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' \
 [[ "$STATUS" == "401" ]] || { echo "Expected HTTP 401 without credentials, got $STATUS"; exit 1; }
 
 # Disallowed MIME type must be rejected.
-printf '\\x00\\x01\\x02' > "$TMP/not-allowed.bin"
+printf '\000\001\002' > "$TMP/not-allowed.bin"
 STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' \
   -H "Authorization: Bearer $API_KEY" \
   -F "file=@$TMP/not-allowed.bin;type=application/octet-stream" \
